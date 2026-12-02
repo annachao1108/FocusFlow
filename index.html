@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>FocusFlow｜待辦事項</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="page-header">
+      <p class="eyebrow">FOCUSFLOW · 階段 1</p>
+      <h1>待辦事項</h1>
+      <p class="intro">把想做的事列下來，一步一步完成。</p>
+    </header>
+
+    <section class="task-card" aria-labelledby="task-heading">
+      <div class="card-heading">
+        <div>
+          <h2 id="task-heading">我的清單</h2>
+          <p class="card-subtitle">簡單整理，專注當下</p>
+        </div>
+        <div class="task-counts" aria-live="polite" aria-atomic="true">
+          <span>全部 <strong id="total-count">0</strong></span>
+          <span>未完成 <strong id="remaining-count">0</strong></span>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-form" novalidate>
+        <label class="sr-only" for="task-input">新增待辦事項</label>
+        <input
+          id="task-input"
+          name="task"
+          type="text"
+          placeholder="例如：整理工作桌"
+          autocomplete="off"
+          maxlength="200"
+          aria-describedby="form-error"
+          required
+        >
+        <button class="add-button" type="submit">新增事項</button>
+      </form>
+      <p id="form-error" class="form-error" role="alert" hidden>請輸入待辦事項，內容不可只有空白。</p>
+
+      <ul id="task-list" class="task-list" aria-label="待辦事項清單"></ul>
+      <p id="empty-state" class="empty-state">目前還沒有事項，新增一件開始吧。</p>
+    </section>
+
+    <footer class="page-footer">完成一件小事，也是向前一步。</footer>
+  </main>
+</body>
+</html>
