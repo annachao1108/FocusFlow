@@ -48,6 +48,39 @@
       <p id="empty-state" class="empty-state">目前還沒有事項，新增一件開始吧。</p>
     </section>
 
+    <section class="timer-card" aria-labelledby="focus-heading">
+      <div class="card-heading">
+        <div>
+          <h2 id="focus-heading">番茄鐘</h2>
+          <p class="card-subtitle">選擇一項未完成事項，開始專注</p>
+        </div>
+      </div>
+
+      <div class="timer-settings">
+        <div class="focus-target-field">
+          <label for="focus-task">專注目標</label>
+          <select id="focus-task" name="focus-task">
+            <option value="">請選擇未完成事項</option>
+          </select>
+        </div>
+        <label class="test-mode-field" for="test-mode">
+          <input id="test-mode" type="checkbox">
+          <span>10 秒測試模式</span>
+        </label>
+      </div>
+
+      <p id="timer-display" class="timer-display" role="timer" aria-label="剩餘時間" aria-live="off">25:00</p>
+      <p id="timer-status" class="timer-status" role="status" aria-live="polite" aria-atomic="true">
+        新增並選擇一項未完成事項，即可開始。
+      </p>
+
+      <div class="timer-controls">
+        <button id="timer-start" class="add-button" type="button" disabled>開始專注</button>
+        <button id="timer-pause" class="secondary-button" type="button" disabled>暫停</button>
+        <button id="timer-reset" class="secondary-button" type="button" disabled>重設</button>
+      </div>
+    </section>
+
     <footer class="page-footer">完成一件小事，也是向前一步。</footer>
   </main>
 </body>
