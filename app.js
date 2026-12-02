@@ -17,6 +17,8 @@ const timerResetButton = document.querySelector("#timer-reset");
 const storageWarning = document.querySelector("#storage-warning");
 const recordList = document.querySelector("#record-list");
 const recordEmptyState = document.querySelector("#record-empty");
+const todayCount = document.querySelector("#today-count");
+const todayMinutes = document.querySelector("#today-minutes");
 
 let tasks = [];
 let nextTaskId = 1;
@@ -161,6 +163,37 @@ function renderRecords() {
   });
 
   recordEmptyState.hidden = focusRecords.length > 0;
+  renderTodaySummary();
+}
+
+function getLocalDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function calculateTodaySummary(records, today) {
+  const todayKey = getLocalDateKey(today);
+  const officialRecords = records.filter(
+    (record) =>
+      !record.testMode && getLocalDateKey(new Date(record.completedAt)) === todayKey
+  );
+  const totalSeconds = officialRecords.reduce(
+    (sum, record) => sum + record.durationSeconds,
+    0
+  );
+
+  return {
+    count: officialRecords.length,
+    minutes: Number((totalSeconds / 60).toFixed(2))
+  };
+}
+
+function renderTodaySummary() {
+  const summary = calculateTodaySummary(focusRecords, new Date());
+  todayCount.textContent = String(summary.count);
+  todayMinutes.textContent = String(summary.minutes);
 }
 
 function renderTasks() {

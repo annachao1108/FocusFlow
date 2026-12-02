@@ -103,6 +103,33 @@ h1 {
   line-height: 1.5;
 }
 
+.today-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.summary-item {
+  display: grid;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+  background: #f8faff;
+}
+
+.summary-label {
+  color: #7c899c;
+  font-size: 0.82rem;
+}
+
+.summary-item strong {
+  color: #405fae;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .card-heading {
   display: flex;
   align-items: center;
