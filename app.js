@@ -14,16 +14,154 @@ const timerStatus = document.querySelector("#timer-status");
 const timerStartButton = document.querySelector("#timer-start");
 const timerPauseButton = document.querySelector("#timer-pause");
 const timerResetButton = document.querySelector("#timer-reset");
+const storageWarning = document.querySelector("#storage-warning");
+const recordList = document.querySelector("#record-list");
+const recordEmptyState = document.querySelector("#record-empty");
 
 let tasks = [];
 let nextTaskId = 1;
 const defaultDurationMs = 25 * 60 * 1000;
 const testDurationMs = 10 * 1000;
+const tasksStorageKey = "focusflow.tasks";
+const recordsStorageKey = "focusflow.focusRecords";
+const blockedStorageKeys = new Set();
+const storageWarnings = new Set();
+let focusRecords = [];
 let timerState = "idle";
 let remainingMs = defaultDurationMs;
 let deadline = null;
 let timerIntervalId = null;
 let lockedTaskId = null;
+let sessionTaskName = "";
+let sessionDurationSeconds = 0;
+let sessionTestMode = false;
+let sessionRecordWritten = false;
+
+function reportStorageIssue(message) {
+  storageWarnings.add(message);
+  storageWarning.textContent = Array.from(storageWarnings).join(" ");
+  storageWarning.hidden = false;
+}
+
+function isValidTasks(value) {
+  if (!Array.isArray(value)) {
+    return false;
+  }
+
+  const taskIds = new Set();
+  return value.every((task) => {
+    if (
+      !task ||
+      !Number.isInteger(task.id) ||
+      task.id < 1 ||
+      taskIds.has(task.id) ||
+      typeof task.text !== "string" ||
+      !task.text.trim() ||
+      task.text.length > 200 ||
+      typeof task.completed !== "boolean"
+    ) {
+      return false;
+    }
+
+    taskIds.add(task.id);
+    return true;
+  });
+}
+
+function isValidFocusRecords(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (record) =>
+        record &&
+        typeof record.taskName === "string" &&
+        Boolean(record.taskName.trim()) &&
+        typeof record.completedAt === "string" &&
+        Number.isFinite(Date.parse(record.completedAt)) &&
+        Number.isInteger(record.durationSeconds) &&
+        record.durationSeconds > 0 &&
+        typeof record.testMode === "boolean"
+    )
+  );
+}
+
+function readStoredArray(key, label, validator) {
+  try {
+    const storedValue = window.localStorage.getItem(key);
+    if (storedValue === null) {
+      return [];
+    }
+
+    const parsedValue = JSON.parse(storedValue);
+    if (!validator(parsedValue)) {
+      throw new TypeError("Stored data has an invalid shape.");
+    }
+    return parsedValue;
+  } catch (error) {
+    blockedStorageKeys.add(key);
+    reportStorageIssue(`無法讀取${label}，為避免覆蓋舊資料，本次不會寫入這項資料。`);
+    return [];
+  }
+}
+
+function writeStoredArray(key, label, value) {
+  if (blockedStorageKeys.has(key)) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    blockedStorageKeys.add(key);
+    reportStorageIssue(`無法儲存${label}，本次變更只保留在目前頁面。`);
+  }
+}
+
+function loadSavedData() {
+  tasks = readStoredArray(tasksStorageKey, "待辦事項", isValidTasks);
+  focusRecords = readStoredArray(recordsStorageKey, "專注紀錄", isValidFocusRecords);
+  nextTaskId = tasks.reduce((nextId, task) => Math.max(nextId, task.id + 1), 1);
+}
+
+function renderRecords() {
+  recordList.replaceChildren();
+
+  focusRecords.slice(0, 5).forEach((record) => {
+    const item = document.createElement("li");
+    item.className = "record-item";
+
+    const taskName = document.createElement("span");
+    taskName.className = "record-task";
+    taskName.textContent = record.taskName;
+
+    const details = document.createElement("span");
+    details.className = "record-details";
+
+    const duration = document.createElement("span");
+    duration.textContent =
+      record.durationSeconds % 60 === 0
+        ? `${record.durationSeconds / 60} 分鐘`
+        : `${record.durationSeconds} 秒`;
+    details.append(duration);
+
+    if (record.testMode) {
+      const testBadge = document.createElement("span");
+      testBadge.className = "record-badge";
+      testBadge.textContent = "測試模式";
+      details.append(testBadge);
+    }
+
+    const completedTime = document.createElement("time");
+    completedTime.dateTime = record.completedAt;
+    completedTime.textContent = new Date(record.completedAt).toLocaleString("zh-TW");
+    details.append(completedTime);
+
+    item.append(taskName, details);
+    recordList.append(item);
+  });
+
+  recordEmptyState.hidden = focusRecords.length > 0;
+}
 
 function renderTasks() {
   taskList.replaceChildren();
@@ -46,6 +184,7 @@ function renderTasks() {
         return;
       }
       task.completed = !task.completed;
+      writeStoredArray(tasksStorageKey, "待辦事項", tasks);
       renderTasks();
     });
 
@@ -64,6 +203,7 @@ function renderTasks() {
         return;
       }
       tasks = tasks.filter((currentTask) => currentTask.id !== task.id);
+      writeStoredArray(tasksStorageKey, "待辦事項", tasks);
       renderTasks();
     });
 
@@ -153,14 +293,25 @@ function clearTimerInterval() {
 }
 
 function completeTimer() {
+  if (timerState !== "running" || sessionRecordWritten) {
+    return;
+  }
+
   clearTimerInterval();
   deadline = null;
   remainingMs = 0;
   timerState = "completed";
-  const completedTask = tasks.find((task) => task.id === lockedTaskId);
-  const taskName = completedTask ? completedTask.text : "專注目標";
+  sessionRecordWritten = true;
   lockedTaskId = null;
-  setTimerStatus(`專注完成！「${taskName}」已完成本次專注。`, true);
+  focusRecords.unshift({
+    taskName: sessionTaskName,
+    completedAt: new Date().toISOString(),
+    durationSeconds: sessionDurationSeconds,
+    testMode: sessionTestMode
+  });
+  writeStoredArray(recordsStorageKey, "專注紀錄", focusRecords);
+  renderRecords();
+  setTimerStatus(`專注完成！「${sessionTaskName}」已完成本次專注。`, true);
   renderTasks();
 }
 
@@ -190,8 +341,12 @@ function startTimer() {
     }
 
     lockedTaskId = selectedTask.id;
+    sessionTaskName = selectedTask.text;
+    sessionDurationSeconds = getCurrentDuration() / 1000;
+    sessionTestMode = testModeInput.checked;
+    sessionRecordWritten = false;
     remainingMs = getCurrentDuration();
-    setTimerStatus(`正在專注：「${selectedTask.text}」。`, false);
+    setTimerStatus(`正在專注：「${sessionTaskName}」。`, false);
   } else if (timerState === "paused") {
     setTimerStatus("專注已繼續。", false);
   }
@@ -245,6 +400,7 @@ taskForm.addEventListener("submit", (event) => {
 
   tasks.push({ id: nextTaskId, text, completed: false });
   nextTaskId += 1;
+  writeStoredArray(tasksStorageKey, "待辦事項", tasks);
   formError.hidden = true;
   taskInput.removeAttribute("aria-invalid");
   taskForm.reset();
@@ -286,5 +442,6 @@ taskInput.addEventListener("input", () => {
   }
 });
 
-testModeInput.checked = false;
+loadSavedData();
+renderRecords();
 renderTasks();

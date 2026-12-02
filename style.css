@@ -83,6 +83,26 @@ h1 {
   box-shadow: 0 16px 48px rgba(48, 65, 99, 0.08);
 }
 
+.records-card {
+  margin-top: 18px;
+  padding: 30px;
+  border: 1px solid #e8edf5;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 48px rgba(48, 65, 99, 0.08);
+}
+
+.storage-warning {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border: 1px solid #f0caca;
+  border-radius: 10px;
+  background: #fff3f3;
+  color: #963c3c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .card-heading {
   display: flex;
   align-items: center;
@@ -369,6 +389,51 @@ button:focus-visible,
   text-align: center;
 }
 
+.record-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 14px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.record-task {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #344154;
+  font-weight: 600;
+}
+
+.record-details {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  color: #8490a2;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.record-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff3df;
+  color: #93601a;
+  font-weight: 650;
+}
+
 .page-footer {
   margin-top: 24px;
   color: #9aa4b3;
@@ -396,6 +461,10 @@ button:focus-visible,
   }
 
   .timer-card {
+    padding: 22px 18px;
+  }
+
+  .records-card {
     padding: 22px 18px;
   }
 
@@ -436,5 +505,15 @@ button:focus-visible,
     flex: 1;
     padding-right: 10px;
     padding-left: 10px;
+  }
+
+  .record-item {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .record-details {
+    justify-content: flex-start;
+    text-align: left;
   }
 }

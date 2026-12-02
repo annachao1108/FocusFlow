@@ -15,6 +15,7 @@
       <h1>待辦事項</h1>
       <p class="intro">把想做的事列下來，一步一步完成。</p>
     </header>
+    <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
 
     <section class="task-card" aria-labelledby="task-heading">
       <div class="card-heading">
@@ -79,6 +80,17 @@
         <button id="timer-pause" class="secondary-button" type="button" disabled>暫停</button>
         <button id="timer-reset" class="secondary-button" type="button" disabled>重設</button>
       </div>
+    </section>
+
+    <section class="records-card" aria-labelledby="records-heading">
+      <div class="card-heading">
+        <div>
+          <h2 id="records-heading">最近專注紀錄</h2>
+          <p class="card-subtitle">最近完成的 5 次專注</p>
+        </div>
+      </div>
+      <ul id="record-list" class="record-list" aria-label="最近專注紀錄"></ul>
+      <p id="record-empty" class="empty-state">完成一次番茄鐘後，紀錄會顯示在這裡。</p>
     </section>
 
     <footer class="page-footer">完成一件小事，也是向前一步。</footer>
