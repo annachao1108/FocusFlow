@@ -103,6 +103,32 @@
       <p id="record-empty" class="empty-state">完成一次番茄鐘後，紀錄會顯示在這裡。</p>
     </section>
 
+    <section class="report-card" aria-labelledby="report-heading">
+      <div class="card-heading">
+        <div>
+          <h2 id="report-heading">每日專注報表</h2>
+          <p class="card-subtitle">依完成日期彙整正式專注紀錄</p>
+        </div>
+      </div>
+      <p class="report-note">10 秒測試模式紀錄預設不納入正式統計。跨午夜的專注會歸在完成當天。</p>
+      <div class="report-date-field">
+        <label for="report-date">報表日期</label>
+        <input id="report-date" type="date">
+      </div>
+      <div class="report-summary" aria-live="polite" aria-atomic="true">
+        <div class="summary-item">
+          <span class="summary-label">正式完成次數</span>
+          <strong><span id="report-count">0</span> 次</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">總專注時間</span>
+          <strong><span id="report-minutes">0</span> 分鐘</strong>
+        </div>
+      </div>
+      <ul id="report-task-list" class="report-task-list" aria-label="各任務專注時間"></ul>
+      <p id="report-empty" class="empty-state">所選日期沒有正式專注紀錄。</p>
+    </section>
+
     <footer class="page-footer">完成一件小事，也是向前一步。</footer>
   </main>
 </body>

@@ -19,6 +19,11 @@ const recordList = document.querySelector("#record-list");
 const recordEmptyState = document.querySelector("#record-empty");
 const todayCount = document.querySelector("#today-count");
 const todayMinutes = document.querySelector("#today-minutes");
+const reportDateInput = document.querySelector("#report-date");
+const reportCount = document.querySelector("#report-count");
+const reportMinutes = document.querySelector("#report-minutes");
+const reportTaskList = document.querySelector("#report-task-list");
+const reportEmptyState = document.querySelector("#report-empty");
 
 let tasks = [];
 let nextTaskId = 1;
@@ -123,25 +128,30 @@ function isValidFocusRecords(value) {
   );
 }
 
-function createUniqueRecordId(usedIds) {
+function createUniqueRecordId(usedIds, reservedIds = new Set()) {
   let id;
   do {
     id =
       window.crypto && typeof window.crypto.randomUUID === "function"
         ? window.crypto.randomUUID()
         : `record-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  } while (usedIds.has(id));
+  } while (usedIds.has(id) || reservedIds.has(id));
   usedIds.add(id);
   return id;
 }
 
 function upgradeFocusRecords(records) {
   const usedIds = new Set();
+  const reservedIds = new Set(
+    records
+      .filter((record) => typeof record.id === "string" && record.id.trim())
+      .map((record) => record.id)
+  );
   let changed = false;
   const upgradedRecords = records.map((record) => {
     let id = record.id;
     if (!id || usedIds.has(id)) {
-      id = createUniqueRecordId(usedIds);
+      id = createUniqueRecordId(usedIds, reservedIds);
       changed = true;
     } else {
       usedIds.add(id);
@@ -272,6 +282,7 @@ function renderRecords() {
 
   recordEmptyState.hidden = focusRecords.length > 0;
   renderTodaySummary();
+  renderDailyReport();
 }
 
 function formatDuration(seconds) {
@@ -286,25 +297,108 @@ function getLocalDateKey(date) {
 }
 
 function calculateTodaySummary(records, today) {
-  const todayKey = getLocalDateKey(today);
+  const summary = calculateDailyReport(records, getLocalDateKey(today));
+
+  return {
+    count: summary.count,
+    minutes: summary.minutes
+  };
+}
+
+function calculateDailyReport(records, dateKey) {
   const officialRecords = records.filter(
-    (record) => !record.testMode && getLocalDateKey(new Date(record.endedAt)) === todayKey
+    (record) => !record.testMode && getLocalDateKey(new Date(record.endedAt)) === dateKey
   );
-  const totalSeconds = officialRecords.reduce(
-    (sum, record) => sum + record.focusedSeconds,
-    0
-  );
+  const tasksById = new Map();
+  let totalSeconds = 0;
+
+  officialRecords.forEach((record) => {
+    totalSeconds += record.focusedSeconds;
+    const taskKey =
+      record.taskId === null ? `legacy:${record.taskName}` : `task:${record.taskId}`;
+    const taskSummary = tasksById.get(taskKey) || {
+      taskName: record.taskName,
+      focusedSeconds: 0
+    };
+    taskSummary.focusedSeconds += record.focusedSeconds;
+    tasksById.set(taskKey, taskSummary);
+  });
 
   return {
     count: officialRecords.length,
-    minutes: Number((totalSeconds / 60).toFixed(2))
+    totalSeconds,
+    minutes: Number((totalSeconds / 60).toFixed(2)),
+    tasks: Array.from(tasksById.values()).sort(
+      (first, second) => second.focusedSeconds - first.focusedSeconds
+    )
   };
+}
+
+function getSelectedReportDate() {
+  const selectedDate = reportDateInput.value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
+    const parsedDate = new Date(`${selectedDate}T00:00:00`);
+    if (Number.isFinite(parsedDate.getTime()) && getLocalDateKey(parsedDate) === selectedDate) {
+      return selectedDate;
+    }
+  }
+  return getLocalDateKey(new Date());
 }
 
 function renderTodaySummary() {
   const summary = calculateTodaySummary(focusRecords, new Date());
   todayCount.textContent = String(summary.count);
   todayMinutes.textContent = String(summary.minutes);
+}
+
+function renderDailyReport() {
+  const selectedDate = getSelectedReportDate();
+  const report = calculateDailyReport(focusRecords, selectedDate);
+  const longestTaskSeconds = Math.max(
+    0,
+    ...report.tasks.map((task) => task.focusedSeconds)
+  );
+
+  reportDateInput.value = selectedDate;
+  reportCount.textContent = String(report.count);
+  reportMinutes.textContent = String(report.minutes);
+  reportTaskList.replaceChildren();
+
+  report.tasks.forEach((task) => {
+    const item = document.createElement("li");
+    item.className = "report-task-item";
+
+    const heading = document.createElement("div");
+    heading.className = "report-task-heading";
+
+    const taskName = document.createElement("span");
+    taskName.className = "report-task-name";
+    taskName.textContent = task.taskName;
+
+    const duration = document.createElement("span");
+    duration.className = "report-task-duration";
+    duration.textContent = formatDuration(task.focusedSeconds);
+    heading.append(taskName, duration);
+
+    const bar = document.createElement("div");
+    bar.className = "report-bar-track";
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    const percentage = Math.round((task.focusedSeconds / longestTaskSeconds) * 100);
+    bar.setAttribute("aria-valuenow", String(percentage));
+    bar.setAttribute("aria-label", `${task.taskName}，${formatDuration(task.focusedSeconds)}`);
+
+    const fill = document.createElement("span");
+    fill.className = "report-bar-fill";
+    fill.style.width = `${percentage}%`;
+    bar.append(fill);
+
+    item.append(heading, bar);
+    reportTaskList.append(item);
+  });
+
+  reportEmptyState.hidden = report.count > 0;
 }
 
 function renderTasks() {
@@ -607,6 +701,8 @@ testModeInput.addEventListener("change", () => {
   renderTimer();
 });
 
+reportDateInput.addEventListener("change", renderDailyReport);
+
 timerStartButton.addEventListener("click", startTimer);
 timerPauseButton.addEventListener("click", pauseTimer);
 timerResetButton.addEventListener("click", resetTimer);
@@ -618,6 +714,7 @@ taskInput.addEventListener("input", () => {
   }
 });
 
+reportDateInput.value = getLocalDateKey(new Date());
 loadSavedData();
 renderRecords();
 renderTasks();

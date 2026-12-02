@@ -92,6 +92,15 @@ h1 {
   box-shadow: 0 16px 48px rgba(48, 65, 99, 0.08);
 }
 
+.report-card {
+  margin-top: 18px;
+  padding: 30px;
+  border: 1px solid #e8edf5;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 48px rgba(48, 65, 99, 0.08);
+}
+
 .storage-warning {
   margin: 0 0 18px;
   padding: 12px 15px;
@@ -108,6 +117,47 @@ h1 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
+}
+
+.report-note {
+  margin: -5px 0 18px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f8faff;
+  color: #68768b;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.report-date-field {
+  display: grid;
+  max-width: 260px;
+  gap: 7px;
+  margin-bottom: 18px;
+  color: #68768b;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.report-date-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #344154;
+}
+
+.report-date-field input:focus-visible {
+  outline: 3px solid rgba(91, 121, 194, 0.25);
+  outline-offset: 2px;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
 .summary-item {
@@ -461,6 +511,55 @@ button:focus-visible,
   font-weight: 650;
 }
 
+.report-task-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-task-item {
+  display: grid;
+  gap: 7px;
+}
+
+.report-task-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: #52617a;
+  font-size: 0.88rem;
+}
+
+.report-task-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-task-duration {
+  flex: 0 0 auto;
+  color: #344967;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.report-bar-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf1f8;
+}
+
+.report-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7892d2, #526fb8);
+}
+
 .page-footer {
   margin-top: 24px;
   color: #9aa4b3;
@@ -492,6 +591,10 @@ button:focus-visible,
   }
 
   .records-card {
+    padding: 22px 18px;
+  }
+
+  .report-card {
     padding: 22px 18px;
   }
 
